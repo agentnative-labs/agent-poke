@@ -37,7 +37,46 @@ func openStore(t *testing.T) *store.Store {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// No active hours, so that the tests do not depend on the wall clock.
+	for _, p := range store.Providers() {
+		setHours(t, st, p, [2]string{})
+	}
 	return st
+}
+
+func setHours(t *testing.T, st *store.Store, p store.Provider, hours [2]string) {
+	t.Helper()
+	s := st.Settings(p)
+	s.ActiveStart, s.ActiveEnd = hours[0], hours[1]
+	if err := st.UpdateSettings(p, s); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestTickWaitsForTheActivePeriod(t *testing.T) {
+	st := openStore(t)
+	logIn(t, st)
+	setHours(t, st, store.OpenAI, [2]string{"07:30", "23:00"})
+	setHours(t, st, store.Claude, [2]string{"06:00", "22:00"})
+	runner := &fakeRunner{busy: map[store.Provider]bool{}}
+	s := New(st, runner, slog.New(slog.DiscardHandler))
+	for _, step := range []struct {
+		hour, minute int
+		want         []store.Provider
+	}{
+		{5, 59, nil},
+		{6, 0, []store.Provider{store.Claude}},
+		{7, 30, []store.Provider{store.OpenAI, store.Claude}},
+		{22, 0, []store.Provider{store.OpenAI}},
+		{23, 0, nil},
+	} {
+		s.now = func() time.Time { return time.Date(2026, 12, 1, step.hour, step.minute, 0, 0, time.Local) }
+		runner.started = nil
+		s.tick()
+		if !reflect.DeepEqual(runner.started, step.want) {
+			t.Fatalf("%02d:%02d: started %v, want %v", step.hour, step.minute, runner.started, step.want)
+		}
+	}
 }
 
 func logIn(t *testing.T, st *store.Store) {

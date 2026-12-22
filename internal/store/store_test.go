@@ -40,11 +40,11 @@ func sampleAuth() OpenAIAuth {
 
 func TestDefaults(t *testing.T) {
 	snap := open(t, t.TempDir()).Snapshot()
-	want := Settings{Enabled: true, IntervalMinutes: 60, FollowReset: true, Prompt: "Hey!"}
+	want := Settings{Enabled: true, IntervalMinutes: 60, FollowReset: true, Prompt: "Hey!", ActiveStart: "06:00", ActiveEnd: "22:00"}
 	if snap.Settings.Claude != want {
 		t.Errorf("claude: %+v", snap.Settings.Claude)
 	}
-	want.Model = "gpt-6-luna"
+	want.Model, want.ActiveStart, want.ActiveEnd = "gpt-6-luna", "07:30", "23:00"
 	if snap.Settings.OpenAI != want {
 		t.Errorf("openai: %+v", snap.Settings.OpenAI)
 	}
@@ -194,7 +194,7 @@ func TestUpdateSettingsValidates(t *testing.T) {
 }
 
 func TestDueAndEnabling(t *testing.T) {
-	s := open(t, t.TempDir())
+	s := alwaysActive(t, open(t, t.TempDir()))
 	must(t, s.SetOpenAIAuth(sampleAuth()))
 	if !s.Due(OpenAI, at) {
 		t.Fatal("a provider that never ran must be due")
@@ -225,7 +225,7 @@ func TestDueAndEnabling(t *testing.T) {
 }
 
 func TestCredentialsDecideWhetherAProviderIsDue(t *testing.T) {
-	s := open(t, t.TempDir())
+	s := alwaysActive(t, open(t, t.TempDir()))
 	logins := map[Provider]struct{ in, out func() error }{
 		OpenAI: {func() error { return s.SetOpenAIAuth(sampleAuth()) }, s.ClearOpenAIAuth},
 		Claude: {func() error { return s.SetClaudeToken("SECRET-claude") }, s.ClearClaudeToken},
@@ -276,7 +276,7 @@ func TestReplaceOpenAIAuthOnlyReplacesTheSameSignIn(t *testing.T) {
 func TestFailedWriteKeepsOnlyWhatMustNotBeLost(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "gone")
 	must(t, os.Mkdir(dir, 0o700))
-	s := open(t, dir)
+	s := alwaysActive(t, open(t, dir))
 	must(t, s.SetClaudeToken("SECRET-claude"))
 	must(t, os.RemoveAll(dir))
 

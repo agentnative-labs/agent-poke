@@ -65,6 +65,11 @@ func ResetTime(unix float64, now time.Time) *time.Time {
 
 // NextDue returns when the provider should be checked again after a run that ended at now.
 func NextDue(now time.Time, s store.Settings, r Result) time.Time {
+	return s.NextActive(unboundedNextDue(now, s, r), time.Local)
+}
+
+// unboundedNextDue ignores the active hours.
+func unboundedNextDue(now time.Time, s store.Settings, r Result) time.Time {
 	switch r.Outcome {
 	case store.OutcomeOK:
 		if reset := r.Window.ResetAt; s.FollowReset && ahead(reset, now) && reset.Sub(now) <= maxFollowAhead {

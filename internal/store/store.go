@@ -45,6 +45,7 @@ func Open(dir string) (*Store, error) {
 	s := &Store{path: filepath.Join(dir, fileName), now: time.Now, state: defaultState()}
 	data, err := os.ReadFile(s.path)
 	if errors.Is(err, fs.ErrNotExist) {
+		s.state.setFreshHours()
 		return s, nil
 	}
 	if err != nil {
@@ -66,8 +67,11 @@ func (s *Store) Snapshot() Snapshot {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	out := Snapshot{Settings: s.state.Settings, Runtime: s.state.Runtime, History: slices.Clone(s.state.History)}
+	now := s.now()
+	out.At = now
 	for _, p := range Providers() {
 		*out.States.For(p) = s.state.display(p)
+		out.Runtime.For(p).NextDueAt = s.state.shownDue(p, now)
 	}
 	if a := s.state.OpenAIAuth; a != nil {
 		at := a.SignedInAt
@@ -100,7 +104,8 @@ func (s *Store) Settings(p Provider) Settings {
 	return Settings{}
 }
 
-// UpdateSettings validates and saves the provider's settings. Enabling a disabled provider makes it due now.
+// UpdateSettings validates and saves the provider's settings. Enabling a disabled provider makes
+// it due now; changed active hours can only postpone a pending check-in.
 func (s *Store) UpdateSettings(p Provider, next Settings) error {
 	if !p.Valid() {
 		return ErrUnknownProvider
@@ -109,9 +114,17 @@ func (s *Store) UpdateSettings(p Provider, next Settings) error {
 		return err
 	}
 	return s.update(func(st *state) {
-		current := st.Settings.For(p)
+		current, rt := st.Settings.For(p), st.Runtime.For(p)
+		hoursChanged := next.ActiveStart != current.ActiveStart || next.ActiveEnd != current.ActiveEnd
+		if hoursChanged {
+			// The time under the old hours covers a nil or overdue value, which would otherwise move forward.
+			if pending := st.shownDue(p, s.now()); pending != nil {
+				due := next.NextActive(*pending, time.Local)
+				rt.NextDueAt = &due
+			}
+		}
 		if next.Enabled && !current.Enabled {
-			st.Runtime.For(p).makeDue()
+			rt.makeDue()
 		}
 		*current = next
 	})
@@ -124,8 +137,8 @@ func (s *Store) LoggedIn(p Provider) bool {
 	return s.state.loggedIn(p)
 }
 
-// Due reports whether the provider is enabled, has credentials, and its next check-in time is
-// missing or has passed.
+// Due reports whether the provider is enabled, has credentials, its next check-in time is
+// missing or has passed, and now is inside its active hours.
 func (s *Store) Due(p Provider, now time.Time) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -133,7 +146,10 @@ func (s *Store) Due(p Provider, now time.Time) bool {
 	if settings == nil || !settings.Enabled || !s.state.loggedIn(p) {
 		return false
 	}
-	return rt.NextDueAt == nil || !rt.NextDueAt.After(now)
+	if rt.NextDueAt != nil && rt.NextDueAt.After(now) {
+		return false
+	}
+	return settings.NextActive(now, time.Local).Equal(now)
 }
 
 // DueResets returns the provider's Runtime.DueResets; an unknown provider has none.

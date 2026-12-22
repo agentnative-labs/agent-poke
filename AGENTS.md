@@ -5,7 +5,8 @@ Rules for coding agents working in this repository.
 ## Project
 
 agent-poke sends a small real model request to OpenAI (ChatGPT plan) and Claude so that their
-5-hour usage windows open around the clock. It is a Go service with a server-rendered UI.
+5-hour usage windows open early. Check-ins run on a schedule, within optional active hours.
+It is a Go service with a server-rendered UI.
 Behavior, deployment and assumptions are described in `README.md`.
 
 - Go, standard library only. Do not add module dependencies.

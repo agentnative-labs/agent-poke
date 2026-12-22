@@ -74,6 +74,9 @@ type Settings struct {
 	FollowReset     bool   `json:"follow_reset"`
 	Prompt          string `json:"prompt"`
 	Model           string `json:"model"`
+	// ActiveStart and ActiveEnd are "HH:MM" in local time; both empty means always active.
+	ActiveStart string `json:"active_start"`
+	ActiveEnd   string `json:"active_end"`
 }
 
 func (s Settings) Interval() time.Duration {
@@ -94,7 +97,7 @@ func (s Settings) validate(p Provider) error {
 	case p == OpenAI && strings.TrimSpace(s.Model) == "":
 		return fmt.Errorf("%w: model is required for %s", ErrInvalidSettings, p)
 	}
-	return nil
+	return s.validateHours()
 }
 
 // Runtime is what the service remembers about one provider's check-ins.
@@ -242,4 +245,6 @@ type Snapshot struct {
 	OpenAI   OpenAIStatus          `json:"openai"`
 	Claude   ClaudeStatus          `json:"claude"`
 	History  []Run                 `json:"history"`
+	// At is the clock reading the next due times were computed for.
+	At time.Time `json:"-"`
 }

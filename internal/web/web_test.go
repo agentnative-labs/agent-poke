@@ -80,6 +80,12 @@ func newFixture(t *testing.T) *fixture {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// No active hours, so that "due now" does not depend on the wall clock.
+	for _, p := range store.Providers() {
+		s := st.Settings(p)
+		s.ActiveStart, s.ActiveEnd = "", ""
+		must(t, st.UpdateSettings(p, s))
+	}
 	f := &fixture{
 		store: st, runner: &fakeRunner{busy: map[store.Provider]bool{}}, usage: &fakeUsage{}, log: &bytes.Buffer{},
 		login: &fakeLogin{status: openai.LoginStatus{State: openai.LoginIdle}},

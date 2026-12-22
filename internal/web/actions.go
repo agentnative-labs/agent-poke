@@ -19,6 +19,8 @@ const (
 	fieldPrompt      = "prompt"
 	fieldModel       = "model"
 	fieldToken       = "token"
+	fieldActiveStart = "active_start"
+	fieldActiveEnd   = "active_end"
 )
 
 // flashKey names a fixed message; the URL carries only the key.
@@ -110,6 +112,9 @@ func (h *handler) saveSettings(p store.Provider) http.HandlerFunc {
 			// Browsers send the line breaks of a textarea as CRLF.
 			Prompt: strings.ReplaceAll(r.PostForm.Get(fieldPrompt), "\r\n", "\n"),
 			Model:  strings.TrimSpace(r.PostForm.Get(fieldModel)),
+
+			ActiveStart: strings.TrimSpace(r.PostForm.Get(fieldActiveStart)),
+			ActiveEnd:   strings.TrimSpace(r.PostForm.Get(fieldActiveEnd)),
 		}
 		err := h.Store.UpdateSettings(p, form.settings())
 		switch {
@@ -132,6 +137,7 @@ func (f settingsForm) settings() store.Settings {
 	}
 	return store.Settings{
 		Enabled: f.Enabled, FollowReset: f.FollowReset, IntervalMinutes: minutes, Prompt: f.Prompt, Model: f.Model,
+		ActiveStart: f.ActiveStart, ActiveEnd: f.ActiveEnd,
 	}
 }
 

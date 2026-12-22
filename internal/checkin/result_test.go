@@ -49,6 +49,34 @@ func TestNextDue(t *testing.T) {
 	}
 }
 
+func TestNextDueStaysInTheActivePeriod(t *testing.T) {
+	at := func(day, hour, minute int) time.Time { return time.Date(2026, 12, day, hour, minute, 0, 0, time.Local) }
+	ptr := func(v time.Time) *time.Time { return &v }
+	tests := []struct {
+		name   string
+		now    time.Time
+		follow bool
+		result Result
+		want   time.Time
+	}{
+		{"ok follows a reset inside", at(1, 12, 0), true, Result{Outcome: store.OutcomeOK, Window: Window{ResetAt: ptr(at(1, 17, 0))}}, at(1, 17, 1)},
+		{"ok follows a reset outside", at(1, 18, 0), true, Result{Outcome: store.OutcomeOK, Window: Window{ResetAt: ptr(at(1, 23, 0))}}, at(2, 6, 0)},
+		// A window opened at night is still open at the first check-in of the day.
+		{"ok at the start with an open window", at(2, 6, 0), true, Result{Outcome: store.OutcomeOK, Window: Window{ResetAt: ptr(at(2, 8, 0))}}, at(2, 8, 1)},
+		{"ok with the interval", at(1, 21, 30), false, Result{Outcome: store.OutcomeOK}, at(2, 6, 0)},
+		{"failed", at(1, 21, 50), true, Result{Outcome: store.OutcomeFailed}, at(2, 6, 0)},
+		{"limited", at(1, 12, 0), true, Result{Outcome: store.OutcomeLimited, LimitResetAt: ptr(at(4, 2, 0))}, at(4, 6, 0)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := store.Settings{IntervalMinutes: 60, FollowReset: tt.follow, ActiveStart: "06:00", ActiveEnd: "22:00"}
+			if got := NextDue(tt.now, s, tt.result); !got.Equal(tt.want) {
+				t.Fatalf("got %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestReportedValuesAreBounded(t *testing.T) {
 	if Percent(math.NaN()) != nil || *Percent(-1) != 0 || *Percent(130) != 100 || *Percent(42.5) != 42.5 {
 		t.Error("percent is not bounded")

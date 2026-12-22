@@ -49,6 +49,7 @@ func newFixture(t *testing.T, checkers store.PerProvider[Checker]) *fixture {
 	if err := errors.Join(st.SetOpenAIAuth(store.OpenAIAuth{RefreshToken: "r"}), st.SetClaudeToken("c")); err != nil {
 		t.Fatal(err)
 	}
+	alwaysActive(t, st)
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
 	f := &fixture{store: st, notifier: &fakeNotifier{}, now: start, cancel: cancel}
@@ -57,6 +58,34 @@ func newFixture(t *testing.T, checkers store.PerProvider[Checker]) *fixture {
 		Now: func() time.Time { return f.now },
 	})
 	return f
+}
+
+// alwaysActive keeps tests independent of the wall clock.
+func alwaysActive(t *testing.T, st *store.Store) {
+	t.Helper()
+	for _, p := range store.Providers() {
+		s := st.Settings(p)
+		s.ActiveStart, s.ActiveEnd = "", ""
+		if err := st.UpdateSettings(p, s); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestManualRunOutsideTheActivePeriod(t *testing.T) {
+	f := newFixture(t, store.PerProvider[Checker]{Claude: checkerFunc(func(context.Context, store.Settings) Result {
+		return Result{Outcome: store.OutcomeOK}
+	})})
+	s := f.store.Settings(store.Claude)
+	s.ActiveStart, s.ActiveEnd = "06:00", "22:00"
+	if err := f.store.UpdateSettings(store.Claude, s); err != nil {
+		t.Fatal(err)
+	}
+	f.now = time.Date(2026, 12, 1, 23, 0, 0, 0, time.Local)
+	rt := f.runOnce(t, store.Claude, store.TriggerManual)
+	if want := time.Date(2026, 12, 2, 6, 0, 0, 0, time.Local); len(f.store.History()) != 1 || !rt.NextDueAt.Equal(want) {
+		t.Fatalf("next due %v, want %v", rt.NextDueAt, want)
+	}
 }
 
 // runOnce runs one check-in to its end.

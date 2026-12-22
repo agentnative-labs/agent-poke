@@ -1,6 +1,6 @@
 # agent-poke
 
-agent-poke sends a tiny real model request (a "check-in") to two AI subscriptions, so that their 5-hour usage windows open around the clock instead of when you start working. It is one Go binary with a one-page UI for logins, settings and run history.
+agent-poke sends a tiny real model request (a "check-in") to two AI subscriptions, so that their 5-hour usage windows open before you start working. Check-ins run on a schedule, within optional active hours. It is one Go binary with a one-page UI for logins, settings and run history.
 
 It replaces the cron and expect based agent-poke, whose long-running container idled at about 700 MB.
 
@@ -23,6 +23,27 @@ Each provider has its own settings and schedule. The service looks for due provi
 | Failure | After 15 minutes, or after the interval if that is shorter |
 
 A provider without a stored login is skipped: no run is recorded and no message is sent. It becomes due as soon as you log in. Enabling a disabled provider also makes it due at once. A run interrupted by a shutdown is not recorded and runs again after the restart.
+
+### Active hours
+
+"Active from" and "Active until" limit scheduled check-ins to a daily period, in the process time zone, set by `TZ` (Compose default `Europe/Istanbul`). The start belongs to the period and the end does not. A start later than the end wraps past midnight, for example 20:00 to 04:00. Leave both empty to check in around the clock.
+
+A check-in that would fall outside the period, including one that is due right after a login or after enabling, waits for the next start. "Run now" works at any time; the check-in after it is scheduled inside the period. Changing the hours can postpone a pending check-in but never brings it forward, also when it is waiting for the next start or is overdue. Enabling a disabled provider still makes it due at once, inside the new hours.
+
+A new installation starts with these hours:
+
+| Provider | Active from | Active until |
+| --- | --- | --- |
+| Claude | 06:00 | 22:00 |
+| OpenAI | 07:30 | 23:00 |
+
+A state file from a version without active hours keeps checking in around the clock until you set them.
+
+### Choosing the hours
+
+A nine-hour working day holds at most two resets of a 5-hour window, so you can use three windows in it. Start the first window two to three hours before you begin work: the resets then come two to three hours and seven to eight hours into your day.
+
+End the active period at least five hours before the next day's start. The last window is then over by the time the first check-in of the day runs, so the day starts at the same time again. Your own use or "Run now" at night can still open a window. After "Run now", the next check-in is scheduled from that run. The service does not see other use: the first scheduled check-in still runs at the start time, and if a window is already open then, it reports that window's reset and the next check-in follows it.
 
 ## Local setup
 
@@ -112,7 +133,7 @@ https://api.telegram.org/bot<BOT_TOKEN>/sendMessage?chat_id=<CHAT_ID>
 ## First verification
 
 1. Wait until the Codex 5-hour window is idle, meaning that no window is open.
-2. Sign in to OpenAI. The first check-in starts by itself within 30 seconds. To start it yourself, disable the provider before you sign in, then press "Run now", and enable the provider again afterwards.
+2. Sign in to OpenAI. The first check-in starts by itself within 30 seconds, or at the next start when it is outside the active hours. To start it yourself, disable the provider before you sign in, then press "Run now", and enable the provider again afterwards.
 3. Check on <https://chatgpt.com/settings/usage> or in the Codex CLI that the 5-hour window started.
 4. Check that the card shows a reset time about five hours ahead.
 5. Do the same for Claude with <https://claude.ai/settings/usage>.

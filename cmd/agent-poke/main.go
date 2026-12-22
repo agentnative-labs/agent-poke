@@ -14,6 +14,8 @@ import (
 	"sync"
 	"syscall"
 	"time"
+	// Without a zone database TZ silently falls back to UTC, which shifts the active hours.
+	_ "time/tzdata"
 
 	"github.com/semiherdogan/agent-poke-go/internal/checkin"
 	"github.com/semiherdogan/agent-poke-go/internal/claude"

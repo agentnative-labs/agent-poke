@@ -3,6 +3,7 @@ package web
 import (
 	"errors"
 	"fmt"
+	"html"
 	"net/http"
 	"net/url"
 	"strings"
@@ -122,6 +123,28 @@ func TestInvalidSettingsAreShownWithTheirError(t *testing.T) {
 			t.Error("the error must be shown on one card only")
 		}
 	}
+}
+
+func TestActiveHoursForm(t *testing.T) {
+	f := newFixture(t)
+	form := url.Values{
+		fieldInterval: {"60"}, fieldPrompt: {"Hi"}, fieldModel: {"m"},
+		fieldActiveStart: {"20:00"}, fieldActiveEnd: {"04:00"},
+	}
+	page := f.post(t, "/openai/settings", form)
+	// The template escapes the plus sign of a numeric zone abbreviation such as +03.
+	wantText(t, html.UnescapeString(page), flashes[flashSaved].Text, "Active from", "Active until", zoneName(time.Now()),
+		`name="active_start" value="20:00"`, `name="active_end" value="04:00"`)
+	if got := f.store.Settings(store.OpenAI); got.ActiveStart != "20:00" || got.ActiveEnd != "04:00" {
+		t.Fatalf("got %+v", got)
+	}
+
+	form.Set(fieldActiveEnd, "")
+	rec := f.do(t, newPost("/openai/settings", form))
+	if rec.Code != http.StatusUnprocessableEntity || f.store.Settings(store.OpenAI).ActiveEnd != "04:00" {
+		t.Fatalf("one-sided hours: %d", rec.Code)
+	}
+	wantText(t, rec.Body.String(), "set both active hours or neither", `name="active_start" value="20:00"`, `<details class="settings" open>`)
 }
 
 func TestDeviceLogin(t *testing.T) {

@@ -18,7 +18,7 @@
       <dt>Next check-in</dt>
       <dd>{{if .Running}}set when this run ends
         {{- else if not .Enabled}}none while disabled
-        {{- else if .LoginNeeded}}right after <a href="#{{.Provider}}-login">login</a>
+        {{- else if .LoginNeeded}}after <a href="#{{.Provider}}-login">login</a>
         {{- else if .Due}}due now
         {{- else}}{{with .Runtime.NextDueAt}}{{template "relative" .}}{{end}}{{end}}</dd>
     </dl>
@@ -34,6 +34,9 @@
       <label>Interval in minutes <input type="number" name="interval" value="{{.Interval}}" inputmode="numeric" required></label>
       <label>Prompt <textarea name="prompt" rows="2" required>{{.Prompt}}</textarea></label>
       <label>Model <input type="text" name="model" value="{{.Model}}" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+      <label>Active from <input type="time" name="active_start" value="{{.ActiveStart}}"></label>
+      <label>Active until <input type="time" name="active_end" value="{{.ActiveEnd}}"></label>
+      <p class="hint">Scheduled check-ins run only between these times ({{$.Zone}}), the first one at the start time. Leave both empty for around the clock.</p>
       {{end}}
       <button>Save settings</button>
     </form>

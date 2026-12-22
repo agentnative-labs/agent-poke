@@ -41,6 +41,14 @@ func TestLoginLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The due checks below must not depend on the wall clock.
+	for _, p := range store.Providers() {
+		s := st.Settings(p)
+		s.ActiveStart, s.ActiveEnd = "", ""
+		if err := st.UpdateSettings(p, s); err != nil {
+			t.Fatal(err)
+		}
+	}
 	log := slog.New(slog.DiscardHandler)
 	notifier := &countingNotifier{}
 	runner := checkin.NewRunner(t.Context(), checkin.Options{

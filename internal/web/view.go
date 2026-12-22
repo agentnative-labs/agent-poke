@@ -20,6 +20,10 @@ const (
 	stateRunning store.State = "running"
 
 	clockLayout = "2006-01-02 15:04 MST"
+
+	// unnamedZone is what time.Local calls itself when TZ is not set.
+	unnamedZone = "Local"
+	abbrLayout  = "MST"
 )
 
 var providerNames = store.PerProvider[string]{OpenAI: "OpenAI", Claude: "Claude"}
@@ -63,12 +67,15 @@ type cardView struct {
 	Running     bool
 	Due         bool
 	Form        settingsForm
+	// Zone names the time zone of the active hours.
+	Zone string
 }
 
 // settingsForm holds the values as typed.
 type settingsForm struct {
 	Enabled, FollowReset    bool
 	Interval, Prompt, Model string
+	ActiveStart, ActiveEnd  string
 	Error                   string
 }
 
@@ -107,7 +114,8 @@ func (h *handler) view(req viewRequest) pageView {
 		settings := *snap.Settings.For(p)
 		card := cardView{
 			Provider: p, State: *snap.States.For(p), Runtime: *snap.Runtime.For(p), Enabled: settings.Enabled,
-			LoginNeeded: !*loggedIn.For(p), Running: running[p], Due: h.Store.Due(p, now), Form: newSettingsForm(settings),
+			LoginNeeded: !*loggedIn.For(p), Running: running[p], Due: h.Store.Due(p, snap.At), Form: newSettingsForm(settings),
+			Zone: zoneName(now),
 		}
 		if card.Running {
 			card.State = stateRunning
@@ -124,7 +132,15 @@ func (h *handler) view(req viewRequest) pageView {
 func newSettingsForm(s store.Settings) settingsForm {
 	return settingsForm{
 		Enabled: s.Enabled, FollowReset: s.FollowReset, Interval: strconv.Itoa(s.IntervalMinutes), Prompt: s.Prompt, Model: s.Model,
+		ActiveStart: s.ActiveStart, ActiveEnd: s.ActiveEnd,
 	}
+}
+
+func zoneName(now time.Time) string {
+	if name := time.Local.String(); name != unnamedZone {
+		return name
+	}
+	return now.Local().Format(abbrLayout)
 }
 
 func newOpenAIView(account store.OpenAIStatus, login openai.LoginStatus) openAIView {
