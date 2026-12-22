@@ -1,0 +1,27 @@
+<section class="card" id="openai-login" data-live="openai-login">
+  <h2>OpenAI login</h2>
+  {{if .Pending}}
+  {{if .Login.UserCode}}
+  <p>Open <a href="{{.Login.VerificationURL}}" target="_blank" rel="noopener noreferrer">{{.Login.VerificationURL}}</a> and enter this code:</p>
+  <p class="code">{{.Login.UserCode}}</p>
+  {{with .Login.ExpiresAt}}<p>The code expires {{template "relative" .}}.</p>{{end}}
+  {{else}}
+  <p>Requesting a code.</p>
+  {{end}}
+  <p class="hint">Device code login must be enabled in the ChatGPT security settings.</p>
+  <noscript><p class="hint">Reload the page after you enter the code.</p></noscript>
+  <form method="post" action="/openai/login/cancel"><button>Cancel</button></form>
+  {{else if .Account.SignedIn}}
+  <p>Signed in as {{or .Account.Email "unknown email"}} ({{or .Account.PlanType "unknown plan"}}){{with .Account.SignedInAt}} since {{template "time" .}}{{end}}.</p>
+  <div class="buttons">
+    <form method="post" action="/openai/usage"><button>Refresh usage</button></form>
+    <form method="post" action="/openai/logout"><button>Sign out</button></form>
+  </div>
+  <p class="hint">Refresh usage sends no model request. Sign out only removes the sign-in from this service; it does not end the session at OpenAI.</p>
+  {{else}}
+  {{with .Failure}}<p class="error" role="alert">Sign-in failed: {{.}}</p>{{end}}
+  <p>Sign in with the ChatGPT account whose plan should be used.</p>
+  <form method="post" action="/openai/login"><button>Sign in</button></form>
+  <p class="hint">Device code login must be enabled in the ChatGPT security settings.</p>
+  {{end}}
+</section>

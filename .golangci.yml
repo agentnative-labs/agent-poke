@@ -1,0 +1,28 @@
+version: "2"
+
+linters:
+  enable:
+    - funlen
+    - revive
+  settings:
+    funlen:
+      lines: 50
+      statements: -1
+    revive:
+      rules:
+        - name: file-length-limit
+          arguments:
+            - max: 400
+        - name: argument-limit
+          arguments: [4]
+        - name: max-control-nesting
+          arguments: [3]
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters:
+          - funlen
+
+formatters:
+  enable:
+    - gofmt

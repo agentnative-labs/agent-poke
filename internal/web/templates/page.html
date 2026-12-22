@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>agent-poke</title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body{{if .Pending}} data-pending{{end}}>
+<header>
+  <h1>agent-poke</h1>
+  <p>{{.Hostname}}, server time {{clock .Now}}</p>
+</header>
+<main>
+{{with .Flash}}{{if .Text}}<p class="flash{{if .IsError}} error{{end}}" role="status">{{.Text}}</p>{{end}}{{end}}
+<div class="columns">
+{{range .Cards}}{{template "card.html" .}}{{end}}
+{{template "openai.html" .OpenAI}}
+{{template "claude.html" .Claude}}
+</div>
+{{template "history.html" .History}}
+</main>
+</body>
+</html>
+
+{{define "time"}}<time datetime="{{machine .}}">{{clock .}}</time>{{end}}
+{{define "relative"}}<time datetime="{{machine .}}" data-relative>{{clock .}}</time>{{end}}

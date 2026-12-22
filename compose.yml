@@ -1,0 +1,36 @@
+services:
+  app:
+    build: .
+    init: true
+    restart: unless-stopped
+    # The service waits up to 5 s for open UI requests, then up to 45 s for an OpenAI token
+    # refresh in progress, which must not be cut off: the rotated token would be lost.
+    stop_grace_period: 60s
+    environment:
+      TELEGRAM_NOTIFY_URL: ${TELEGRAM_NOTIFY_URL:-}
+      TZ: ${TZ:-Europe/Istanbul}
+    volumes:
+      - data:/data
+    healthcheck:
+      test: ["CMD", "agent-poke", "healthcheck"]
+      interval: 30s
+      timeout: 6s
+      retries: 3
+      start_period: 5s
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=${TRAEFIK_ENABLED:-false}"
+      - "traefik.docker.network=${TRAEFIK_NETWORK:-proxy}"
+      - "traefik.http.routers.${APP_SLUG:?Set APP_SLUG}.rule=Host(`${APP_DOMAIN:?Set APP_DOMAIN}`)"
+      - "traefik.http.routers.${APP_SLUG:?Set APP_SLUG}.entrypoints=${TRAEFIK_ENTRYPOINT:-web}"
+      - "traefik.http.routers.${APP_SLUG:?Set APP_SLUG}.service=${APP_SLUG:?Set APP_SLUG}"
+      - "traefik.http.services.${APP_SLUG:?Set APP_SLUG}.loadbalancer.server.port=8080"
+
+volumes:
+  data:
+
+networks:
+  proxy:
+    external: true
+    name: ${TRAEFIK_NETWORK:-proxy}

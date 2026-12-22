@@ -1,0 +1,32 @@
+[tools]
+# Keep go in sync with the Dockerfile build stage.
+go = "1.27.5"
+golangci-lint = "2.16.0"
+
+[tasks.dev]
+description = "Run the service locally"
+run = "go run ./cmd/agent-poke serve"
+
+[tasks.build]
+description = "Build bin/agent-poke"
+run = "go build -o bin/agent-poke ./cmd/agent-poke"
+
+[tasks.format]
+description = "Format code with golangci-lint fmt"
+run = "golangci-lint fmt"
+
+[tasks.lint]
+description = "Run golangci-lint"
+run = "golangci-lint run"
+
+[tasks.test]
+description = "Run unit tests with the race detector"
+run = "go test -race ./..."
+
+[tasks.check]
+description = "Verify format, lint, and tests without modifying files"
+run = [
+    "golangci-lint fmt --diff",
+    { task = "lint" },
+    { task = "test" },
+]

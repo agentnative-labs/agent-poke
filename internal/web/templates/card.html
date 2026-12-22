@@ -1,0 +1,41 @@
+<section class="card" aria-labelledby="{{.Provider}}-title">
+  <div data-live="{{.Provider}}-status">
+    <div class="title">
+      <h2 id="{{.Provider}}-title">{{name .Provider}}</h2>
+      <span class="badge {{class (print .State)}}">{{.State}}</span>
+      <form method="post" action="/{{.Provider}}/run">
+        <button{{if or .Running .LoginNeeded}} disabled{{end}}>Run now</button>
+      </form>
+    </div>
+    <dl>
+      <dt>Last run</dt>
+      <dd>{{with .Runtime.LastRunAt}}{{template "relative" .}}{{else}}never{{end}}
+        {{with .Runtime.LastMessage}}<div class="message">{{.}}</div>{{end}}</dd>
+      <dt>5-hour window</dt>
+      <dd>{{with .Runtime.UsedPercent}}<progress max="100" value="{{percent .}}"></progress> {{percent .}}% used{{else}}unknown{{end}}</dd>
+      <dt>Window reset</dt>
+      <dd>{{with .Runtime.WindowResetAt}}{{template "relative" .}}{{else}}unknown{{end}}</dd>
+      <dt>Next check-in</dt>
+      <dd>{{if .Running}}set when this run ends
+        {{- else if not .Enabled}}none while disabled
+        {{- else if .LoginNeeded}}right after <a href="#{{.Provider}}-login">login</a>
+        {{- else if .Due}}due now
+        {{- else}}{{with .Runtime.NextDueAt}}{{template "relative" .}}{{end}}{{end}}</dd>
+    </dl>
+  </div>
+  <details class="settings"{{if .Form.Error}} open{{end}}>
+    <summary>Settings</summary>
+    <form method="post" action="/{{.Provider}}/settings">
+      {{with .Form}}
+      {{with .Error}}<p class="error" role="alert">{{.}}</p>{{end}}
+      <label class="check"><input type="checkbox" name="enabled"{{if .Enabled}} checked{{end}}> Enabled</label>
+      <label class="check"><input type="checkbox" name="follow_reset"{{if .FollowReset}} checked{{end}}> Follow reset</label>
+      <p class="hint">The next check-in is placed one minute after the window reset reported by the provider; otherwise the interval is used.</p>
+      <label>Interval in minutes <input type="number" name="interval" value="{{.Interval}}" inputmode="numeric" required></label>
+      <label>Prompt <textarea name="prompt" rows="2" required>{{.Prompt}}</textarea></label>
+      <label>Model <input type="text" name="model" value="{{.Model}}" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+      {{end}}
+      <button>Save settings</button>
+    </form>
+  </details>
+</section>

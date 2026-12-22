@@ -1,0 +1,22 @@
+<section class="history" id="history" data-live="history">
+  <h2>Run history</h2>
+  {{if .Runs}}
+  <table>
+    <thead><tr><th>Time</th><th>Provider</th><th>Trigger</th><th>Outcome</th><th>Duration</th><th>Message</th></tr></thead>
+    <tbody>
+    {{range .Runs}}<tr>
+      <td>{{template "time" .At}}</td>
+      <td>{{name .Provider}}</td>
+      <td>{{.Trigger}}</td>
+      <td><span class="badge {{.Outcome}}">{{.Outcome}}</span></td>
+      <td>{{duration .DurationMS}}</td>
+      <td class="message">{{.Message}}
+        {{with $run := .}}{{with .Output}}<details id="output-{{$run.ID}}"><summary>Output</summary><pre>{{.}}</pre></details>{{end}}{{end}}</td>
+    </tr>
+    {{end}}</tbody>
+  </table>
+  {{with .More}}<p><a href="/?runs={{.}}#history">Show more</a></p>{{end}}
+  {{else}}
+  <p>No check-ins yet.</p>
+  {{end}}
+</section>

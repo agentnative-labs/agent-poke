@@ -1,0 +1,10 @@
+<section class="card" id="claude-login">
+  <h2>Claude login</h2>
+  {{if .TokenSet}}<p>Token set on {{with .SetAt}}{{template "time" .}}{{end}}.</p>{{end}}
+  <form method="post" action="/claude/token">
+    <label>{{if .TokenSet}}Replace the token{{else}}Token{{end}} <input type="password" name="token" autocomplete="off" required></label>
+    <button>Save</button>
+  </form>
+  {{if .TokenSet}}<form method="post" action="/claude/token/remove"><button>Remove</button></form>{{end}}
+  <p class="hint">Run <code>claude setup-token</code> on a machine with a browser and paste the token it prints. Such tokens last about one year.</p>
+</section>
