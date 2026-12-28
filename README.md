@@ -2,7 +2,7 @@
 
 agent-poke sends a tiny real model request (a "check-in") to two AI subscriptions, so that their 5-hour usage windows open before you start working. Check-ins run on a schedule, within optional active hours. It is one Go binary with a one-page UI for logins, settings and run history.
 
-It replaces the cron and expect based agent-poke, whose long-running container idled at about 700 MB.
+![The agent-poke page: a card per provider, the logins and the run history](docs/assets/ui.jpg)
 
 ## How it works
 
@@ -61,12 +61,12 @@ Other tasks: `mise run build`, `format`, `lint`, `test` and `check`. `AGENTS.md`
 
 ## Server setup
 
-The server runs the Docker image through `compose.yml`, deployed with Dockhand behind an existing Traefik. The app listens on port 8080 and no host port is published. HTTPS terminates at the Cloudflare Tunnel, which forwards traffic to Traefik's `web` entrypoint.
+The reference setup runs the Docker image through `compose.yml` behind an existing Traefik, deployed with Dockhand. Any tool that deploys a Compose file from a Git repository works the same way. The app listens on port 8080 and no host port is published. HTTPS terminates at the Cloudflare Tunnel, which forwards traffic to Traefik's `web` entrypoint.
 
 **The UI has no authentication of its own**, and anyone who can open it can replace the provider credentials. It must only be reachable through the access-controlled tunnel (Cloudflare Zero Trust). Never publish it directly. Create the Access policy for the domain before you set `TRAEFIK_ENABLED=true`.
 
 1. Check that Traefik's Docker provider is running, that the external network `proxy` exists and that Traefik is connected to it. Route the application domain to Traefik's HTTP entrypoint in Cloudflare Tunnel.
-2. In Dockhand, select the private repository and the `main` branch as the Git source, and `compose.yml` as the Compose file. Leave the Context directory field empty and enable **Build images on deploy**.
+2. In Dockhand, select this repository (or your fork) and the `main` branch as the Git source, and `compose.yml` as the Compose file. Leave the Context directory field empty and enable **Build images on deploy**.
 3. Give the stack its own name and set the Compose variables listed below. `.env.example` documents them; it does not set them.
 4. Start the first deployment manually, then check the health status and the domain.
 5. Optionally, set up a signed GitHub push webhook for the stack. Keep its secret in GitHub and Dockhand only. For Cloudflare Access, use an exception for the exact webhook path and no broad bypass. Keep automatic deployment schedules disabled.
@@ -138,16 +138,13 @@ https://api.telegram.org/bot<BOT_TOKEN>/sendMessage?chat_id=<CHAT_ID>
 4. Check that the card shows a reset time about five hours ahead.
 5. Do the same for Claude with <https://claude.ai/settings/usage>.
 
-## Cutover from the old agent-poke
-
-Do this once both providers pass on the server. Otherwise check-ins and alerts are sent twice.
-
-1. Run `docker compose down` in the old checkout. Leave out `-v` if you want to keep the old logins.
-2. Remove any agent-poke lines from the host's crontab with `crontab -e`.
-
 ## Limits and assumptions
 
 - The OpenAI path uses the Codex CLI's login client and backend endpoint. That is not a documented public contract: it can change, or OpenAI can reject it.
 - The service can prove that a real request was answered. It cannot prove how the provider accounts for its usage windows.
 - The check-in prompt is passed to the `claude` CLI as given, so it should stay a plain short message.
 - The Claude CLI output fields that report the window are undocumented. If they change, check-ins still work, but the window shows as unknown and the interval is used.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
