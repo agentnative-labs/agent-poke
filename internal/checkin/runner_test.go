@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/semiherdogan/agent-poke-go/internal/notify"
-	"github.com/semiherdogan/agent-poke-go/internal/store"
+	"github.com/agentnative-labs/agent-poke/internal/notify"
+	"github.com/agentnative-labs/agent-poke/internal/store"
 )
 
 type checkerFunc func(context.Context, store.Settings) Result
@@ -42,25 +42,28 @@ type fixture struct {
 
 func newFixture(t *testing.T, checkers store.PerProvider[Checker]) *fixture {
 	t.Helper()
-	st, err := store.Open(t.TempDir())
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+	f := &fixture{notifier: &fakeNotifier{}, now: start, cancel: cancel}
+	now := func() time.Time { return f.now }
+	st, err := store.OpenWithClock(t.TempDir(), now)
 	if err != nil {
 		t.Fatal(err)
 	}
+	f.store = st
+	alwaysActive(t, st)
 	if err := errors.Join(st.SetOpenAIAuth(store.OpenAIAuth{RefreshToken: "r"}), st.SetClaudeToken("c")); err != nil {
 		t.Fatal(err)
 	}
-	alwaysActive(t, st)
-	ctx, cancel := context.WithCancel(context.Background())
-	t.Cleanup(cancel)
-	f := &fixture{store: st, notifier: &fakeNotifier{}, now: start, cancel: cancel}
 	f.runner = NewRunner(ctx, Options{
 		Store: st, Checkers: checkers, Notifier: f.notifier, Log: slog.New(slog.DiscardHandler),
-		Now: func() time.Time { return f.now },
+		Now: now,
 	})
 	return f
 }
 
-// alwaysActive keeps tests independent of the wall clock.
+// alwaysActive keeps tests independent of the time zone. Call it before logging in: start can lie
+// outside the default hours in local time, and clearing them then would postpone the first check-in.
 func alwaysActive(t *testing.T, st *store.Store) {
 	t.Helper()
 	for _, p := range store.Providers() {

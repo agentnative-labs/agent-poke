@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/semiherdogan/agent-poke-go/internal/store"
+	"github.com/agentnative-labs/agent-poke/internal/store"
 )
 
 const issuedCode = `{"device_auth_id":"dev-1","user_code":"ABCD-EFGH","interval":"7"}`

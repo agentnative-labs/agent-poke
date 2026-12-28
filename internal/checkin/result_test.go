@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/semiherdogan/agent-poke-go/internal/store"
+	"github.com/agentnative-labs/agent-poke/internal/store"
 )
 
 var start = time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)

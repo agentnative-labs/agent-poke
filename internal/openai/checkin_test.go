@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/semiherdogan/agent-poke-go/internal/checkin"
-	"github.com/semiherdogan/agent-poke-go/internal/store"
+	"github.com/agentnative-labs/agent-poke/internal/checkin"
+	"github.com/agentnative-labs/agent-poke/internal/store"
 )
 
 const okStream = "event: response.created\ndata: {\"type\":\"response.created\",\"delta\":{}}\n\n" +

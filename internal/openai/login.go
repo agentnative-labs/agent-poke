@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/semiherdogan/agent-poke-go/internal/store"
+	"github.com/agentnative-labs/agent-poke/internal/store"
 )
 
 const loginLifetime = 15 * time.Minute

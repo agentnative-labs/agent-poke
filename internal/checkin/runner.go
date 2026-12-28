@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/semiherdogan/agent-poke-go/internal/notify"
-	"github.com/semiherdogan/agent-poke-go/internal/store"
+	"github.com/agentnative-labs/agent-poke/internal/notify"
+	"github.com/agentnative-labs/agent-poke/internal/store"
 )
 
 var (

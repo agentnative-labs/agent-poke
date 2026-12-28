@@ -11,9 +11,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/semiherdogan/agent-poke-go/internal/checkin"
-	"github.com/semiherdogan/agent-poke-go/internal/store"
-	"github.com/semiherdogan/agent-poke-go/internal/text"
+	"github.com/agentnative-labs/agent-poke/internal/checkin"
+	"github.com/agentnative-labs/agent-poke/internal/store"
+	"github.com/agentnative-labs/agent-poke/internal/text"
 )
 
 const (

@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/semiherdogan/agent-poke-go/internal/config"
-	"github.com/semiherdogan/agent-poke-go/internal/openai"
-	"github.com/semiherdogan/agent-poke-go/internal/store"
+	"github.com/agentnative-labs/agent-poke/internal/config"
+	"github.com/agentnative-labs/agent-poke/internal/openai"
+	"github.com/agentnative-labs/agent-poke/internal/store"
 )
 
 func TestServerLimits(t *testing.T) {

@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/semiherdogan/agent-poke-go/internal/checkin"
-	"github.com/semiherdogan/agent-poke-go/internal/notify"
-	"github.com/semiherdogan/agent-poke-go/internal/store"
+	"github.com/agentnative-labs/agent-poke/internal/checkin"
+	"github.com/agentnative-labs/agent-poke/internal/notify"
+	"github.com/agentnative-labs/agent-poke/internal/store"
 )
 
 var start = time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)

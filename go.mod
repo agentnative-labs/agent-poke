@@ -1,3 +1,3 @@
-module github.com/semiherdogan/agent-poke-go
+module github.com/agentnative-labs/agent-poke
 
 go 1.27.5

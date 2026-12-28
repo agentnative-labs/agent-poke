@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/semiherdogan/agent-poke-go/internal/checkin"
+	"github.com/agentnative-labs/agent-poke/internal/checkin"
 )
 
 const (

@@ -17,14 +17,14 @@ import (
 	// Without a zone database TZ silently falls back to UTC, which shifts the active hours.
 	_ "time/tzdata"
 
-	"github.com/semiherdogan/agent-poke-go/internal/checkin"
-	"github.com/semiherdogan/agent-poke-go/internal/claude"
-	"github.com/semiherdogan/agent-poke-go/internal/config"
-	"github.com/semiherdogan/agent-poke-go/internal/notify"
-	"github.com/semiherdogan/agent-poke-go/internal/openai"
-	"github.com/semiherdogan/agent-poke-go/internal/scheduler"
-	"github.com/semiherdogan/agent-poke-go/internal/store"
-	"github.com/semiherdogan/agent-poke-go/internal/web"
+	"github.com/agentnative-labs/agent-poke/internal/checkin"
+	"github.com/agentnative-labs/agent-poke/internal/claude"
+	"github.com/agentnative-labs/agent-poke/internal/config"
+	"github.com/agentnative-labs/agent-poke/internal/notify"
+	"github.com/agentnative-labs/agent-poke/internal/openai"
+	"github.com/agentnative-labs/agent-poke/internal/scheduler"
+	"github.com/agentnative-labs/agent-poke/internal/store"
+	"github.com/agentnative-labs/agent-poke/internal/web"
 )
 
 const (

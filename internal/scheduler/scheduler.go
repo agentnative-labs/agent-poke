@@ -7,8 +7,8 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/semiherdogan/agent-poke-go/internal/checkin"
-	"github.com/semiherdogan/agent-poke-go/internal/store"
+	"github.com/agentnative-labs/agent-poke/internal/checkin"
+	"github.com/agentnative-labs/agent-poke/internal/store"
 )
 
 const tickInterval = 30 * time.Second

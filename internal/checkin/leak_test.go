@@ -14,11 +14,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/semiherdogan/agent-poke-go/internal/checkin"
-	"github.com/semiherdogan/agent-poke-go/internal/claude"
-	"github.com/semiherdogan/agent-poke-go/internal/notify"
-	"github.com/semiherdogan/agent-poke-go/internal/openai"
-	"github.com/semiherdogan/agent-poke-go/internal/store"
+	"github.com/agentnative-labs/agent-poke/internal/checkin"
+	"github.com/agentnative-labs/agent-poke/internal/claude"
+	"github.com/agentnative-labs/agent-poke/internal/notify"
+	"github.com/agentnative-labs/agent-poke/internal/openai"
+	"github.com/agentnative-labs/agent-poke/internal/store"
 )
 
 // TestTokensDoNotLeak runs the real provider clients against backends that echo every

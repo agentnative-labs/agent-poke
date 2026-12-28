@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/semiherdogan/agent-poke-go/internal/openai"
-	"github.com/semiherdogan/agent-poke-go/internal/store"
+	"github.com/agentnative-labs/agent-poke/internal/openai"
+	"github.com/agentnative-labs/agent-poke/internal/store"
 )
 
 const (

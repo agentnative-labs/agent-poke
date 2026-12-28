@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/semiherdogan/agent-poke-go/internal/store"
+	"github.com/agentnative-labs/agent-poke/internal/store"
 )
 
 const (

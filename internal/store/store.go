@@ -14,7 +14,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/semiherdogan/agent-poke-go/internal/text"
+	"github.com/agentnative-labs/agent-poke/internal/text"
 )
 
 const (
@@ -38,11 +38,14 @@ type Store struct {
 // Open reads the state file in dir, or starts from defaults when there is none. An
 // unreadable file is an error and is left untouched. Temp files of interrupted writes are
 // deleted, because they hold credentials.
-func Open(dir string) (*Store, error) {
+func Open(dir string) (*Store, error) { return OpenWithClock(dir, time.Now) }
+
+// OpenWithClock is Open with the given clock, for tests that need a fixed time.
+func OpenWithClock(dir string, now func() time.Time) (*Store, error) {
 	if err := removeStaleTemps(dir); err != nil {
 		return nil, fmt.Errorf("remove stale temp files: %w", err)
 	}
-	s := &Store{path: filepath.Join(dir, fileName), now: time.Now, state: defaultState()}
+	s := &Store{path: filepath.Join(dir, fileName), now: now, state: defaultState()}
 	data, err := os.ReadFile(s.path)
 	if errors.Is(err, fs.ErrNotExist) {
 		s.state.setFreshHours()
